@@ -1,0 +1,18 @@
+# Tic Tac Toe Game - Requirements
+
+# Standard Library Only (No external packages needed!)
+# The game uses only Python standard library:
+# - tkinter (for GUI version, usually comes with Python)
+# - random (for AI moves)
+
+# This project has NO external dependencies!
+# All files run with Python 3.6+
+
+# Python Version Required:
+# - Python 3.6 or higher
+# - Recommended: Python 3.8+
+
+# Optional: If you need to install tkinter separately on Linux:
+# Ubuntu/Debian: sudo apt-get install python3-tk
+# Fedora: sudo dnf install python3-tkinter
+# CentOS: sudo yum install tkinter

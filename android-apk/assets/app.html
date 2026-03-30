@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe - Professional Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #ec4899;
+            --success-color: #10b981;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1f3a 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body.light-mode {
+            --primary-color: #2563eb;
+            --secondary-color: #f97316;
+            --success-color: #059669;
+            --dark-bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #cbd5e1;
+        }
+
+        /* PAGES */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 0.9em;
+            opacity: 0.95;
+            margin-top: 5px;
+        }
+
+        /* CONTAINER */
+        .container {
+            flex: 1;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-color));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-color);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+        }
+
+        /* HOME PAGE */
+        .home-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            text-align: center;
+        }
+
+        .logo-box {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .logo-box .emoji {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .feature-card .emoji {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        .buttons-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .buttons-group .btn {
+            width: 100%;
+        }
+
+        /* GAME PAGE */
+        .game-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .score-box {
+            text-align: center;
+            padding: 15px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 8px;
+        }
+
+        .score-box .label {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .score-box .value {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 5px;
+        }
+
+        .player-indicator {
+            background: var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        /* GAME BOARD */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--border-color);
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.1));
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 3em;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        .cell:hover:not(.taken) {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(236, 72, 153, 0.2));
+            transform: scale(1.05);
+            border-color: var(--primary-color);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .cell.x {
+            color: #3b82f6;
+            font-weight: 800;
+        }
+
+        .cell.o {
+            color: #ef4444;
+            font-weight: 800;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .game-controls .btn {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        /* SCOREBOARD PAGE */
+        .scoreboard {
+            display: grid;
+            gap: 20px;
+        }
+
+        .score-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid var(--border-color);
+            text-align: center;
+        }
+
+        .score-card.winner {
+            border-color: var(--success-color);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(99, 102, 241, 0.1));
+        }
+
+        .score-card h3 {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+        }
+
+        .big-score {
+            font-size: 4em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 5px;
+        }
+
+        /* SETTINGS PAGE */
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .setting-item {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .setting-item label {
+            font-weight: 600;
+        }
+
+        .toggle {
+            width: 50px;
+            height: 28px;
+            background: var(--border-color);
+            border-radius: 14px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .toggle.on {
+            background: var(--primary-color);
+        }
+
+        .toggle-switch {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 12px;
+            transition: left 0.3s;
+        }
+
+        .toggle.on .toggle-switch {
+            left: 24px;
+        }
+
+        /* BOTTOM NAVIGATION */
+        .bottom-nav {
+            background: var(--card-bg);
+            border-top: 2px solid var(--border-color);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 10px;
+            position: sticky;
+            bottom: 0;
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-color);
+        }
+
+        .nav-btn .emoji {
+            font-size: 1.5em;
+        }
+
+        /* MODALS */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-emoji {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .modal-message {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            flex-direction: column;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 1em;
+            }
+
+            .cell {
+                font-size: 2.5em;
+            }
+
+            .big-score {
+                font-size: 3em;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .game-header {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ANIMATIONS */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .celebrate {
+            animation: bounce 0.6s ease 3;
+        }
+    </style>
+</head>
+<body>
+    <!-- HOME PAGE -->
+    <div class="page active" id="homePage">
+        <div class="header">
+            <h1>🎮 TIC TAC TOE</h1>
+            <p>Professional Game Edition</p>
+        </div>
+        <div class="container home-content">
+            <div class="logo-box">
+                <div class="emoji">🎯</div>
+                <h2>Welcome to the ultimate Tic Tac Toe experience</h2>
+                <p style="color: var(--text-secondary); margin-top: 10px;">Play, compete, and challenge yourself against AI</p>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="emoji">🤖</div>
+                    <p><strong>Smart AI</strong></p>
+                </div>
+                <div class="feature-card">
+                    <div class="emoji">👥</div>
+                    <p><strong>Multiplayer</strong></p>
+                </div>
+                <div class="feature-card">
+                    <div class="emoji">📊</div>
+                    <p><strong>Stats</strong></p>
+                </div>
+                <div class="feature-card">
+                    <div class="emoji">⚙️</div>
+                    <p><strong>Settings</strong></p>
+                </div>
+            </div>
+
+            <div class="buttons-group">
+                <button class="btn btn-primary" onclick="startGame('ai')">
+                    🤖 Play vs AI
+                </button>
+                <button class="btn btn-primary" onclick="startGame('player')">
+                    👥 Play vs Player
+                </button>
+                <button class="btn btn-secondary" onclick="showPage('scoreboard')">
+                    📊 View Stats
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME PAGE -->
+    <div class="page" id="gamePage">
+        <div class="header">
+            <h1>🎮 GAME</h1>
+            <p id="gameMode">Play vs AI</p>
+        </div>
+        <div class="container">
+            <div class="game-header">
+                <div class="score-box">
+                    <div class="label">You</div>
+                    <div class="value" id="playerScore">0</div>
+                </div>
+                <div class="player-indicator" id="turnIndicator">Your Turn</div>
+                <div class="score-box">
+                    <div class="label">AI</div>
+                    <div class="value" id="aiScore">0</div>
+                </div>
+            </div>
+
+            <div class="board" id="gameBoard">
+                <div class="cell" onclick="playCell(0)"></div>
+                <div class="cell" onclick="playCell(1)"></div>
+                <div class="cell" onclick="playCell(2)"></div>
+                <div class="cell" onclick="playCell(3)"></div>
+                <div class="cell" onclick="playCell(4)"></div>
+                <div class="cell" onclick="playCell(5)"></div>
+                <div class="cell" onclick="playCell(6)"></div>
+                <div class="cell" onclick="playCell(7)"></div>
+                <div class="cell" onclick="playCell(8)"></div>
+            </div>
+
+            <div class="game-controls">
+                <button class="btn btn-success" onclick="newGame()">🔄 New Game</button>
+                <button class="btn btn-secondary" onclick="showPage('home')">🏠 Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCOREBOARD PAGE -->
+    <div class="page" id="scoreboardPage">
+        <div class="header">
+            <h1>📊 STATISTICS</h1>
+            <p>Your Game Performance</p>
+        </div>
+        <div class="container">
+            <div class="score-card winner">
+                <h3>Total Wins</h3>
+                <div class="big-score" id="totalWins">0</div>
+            </div>
+
+            <div class="score-card">
+                <h3>Game Stats</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label">Wins</div>
+                        <div class="stat-value" id="statWins">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Losses</div>
+                        <div class="stat-value" id="statLosses">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Draws</div>
+                        <div class="stat-value" id="statDraws">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Total</div>
+                        <div class="stat-value" id="statTotal">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button class="btn btn-secondary" style="width: 100%;" onclick="resetStats()">
+                    🗑️ Reset Statistics
+                </button>
+            </div>
+
+            <button class="btn btn-secondary" style="width: 100%; margin-top: 15px;" onclick="showPage('home')">
+                🏠 Back to Menu
+            </button>
+        </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="settingsPage">
+        <div class="header">
+            <h1>⚙️ SETTINGS</h1>
+            <p>Customize Your Game</p>
+        </div>
+        <div class="container">
+            <div class="settings-list">
+                <div class="setting-item">
+                    <label>Sound Effects</label>
+                    <div class="toggle on" id="soundToggle" onclick="toggleSetting('sound')">
+                        <div class="toggle-switch"></div>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label>Dark Mode</label>
+                    <div class="toggle on" id="darkModeToggle" onclick="toggleSetting('darkMode')">
+                        <div class="toggle-switch"></div>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label>Notifications</label>
+                    <div class="toggle on" id="notificationsToggle" onclick="toggleSetting('notifications')">
+                        <div class="toggle-switch"></div>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label>AI Difficulty</label>
+                    <select style="background: var(--border-color); color: var(--text-primary); border: 1px solid var(--primary-color); padding: 8px 12px; border-radius: 6px; cursor: pointer;">
+                        <option>Easy</option>
+                        <option selected>Medium</option>
+                        <option>Hard</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button class="btn btn-primary" style="width: 100%;" onclick="showPage('home')">
+                    Save & Back
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT MODAL -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <div class="modal-emoji" id="resultEmoji">🎉</div>
+            <div class="modal-title" id="resultTitle">You Won!</div>
+            <div class="modal-message" id="resultMessage">Great job! You defeated the AI.</div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="newGame()">Play Again</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Back to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" onclick="showPage('home')">
+            <span class="emoji">🏠</span>
+            Home
+        </button>
+        <button class="nav-btn" onclick="showPage('game')">
+            <span class="emoji">🎮</span>
+            Game
+        </button>
+        <button class="nav-btn" onclick="showPage('scoreboard')">
+            <span class="emoji">📊</span>
+            Stats
+        </button>
+        <button class="nav-btn" onclick="showPage('settings')">
+            <span class="emoji">⚙️</span>
+            Settings
+        </button>
+    </div>
+
+    <script>
+        // GAME VARIABLES
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameMode = 'ai'; // 'ai' or 'player'
+        let gameActive = true;
+        let playerWins = 0;
+        let aiWins = 0;
+        let draws = 0;
+        let audioContext = null;
+
+        const settings = {
+            sound: true,
+            darkMode: true,
+            notifications: true,
+        };
+
+        // GAME LOGIC
+        const winningCombinations = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function checkWinner() {
+            for (let combo of winningCombinations) {
+                let [a, b, c] = combo;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return board[a];
+                }
+            }
+            return board.includes('') ? null : 'draw';
+        }
+
+        function playCell(index) {
+            if (board[index] || !gameActive) return;
+
+            board[index] = currentPlayer;
+            updateBoard();
+            playTone(520, 0.07);
+
+            let winner = checkWinner();
+            if (winner) {
+                endGame(winner);
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateTurnIndicator();
+
+            if (gameMode === 'ai' && currentPlayer === 'O') {
+                setTimeout(aiMove, 500);
+            }
+        }
+
+        function aiMove() {
+            let available = board
+                .map((val, idx) => val === '' ? idx : null)
+                .filter(val => val !== null);
+
+            if (available.length === 0) return;
+
+            let move = available[Math.floor(Math.random() * available.length)];
+            board[move] = 'O';
+            updateBoard();
+            playTone(280, 0.08);
+
+            let winner = checkWinner();
+            if (winner) {
+                endGame(winner);
+                return;
+            }
+
+            currentPlayer = 'X';
+            updateTurnIndicator();
+        }
+
+        function endGame(winner) {
+            gameActive = false;
+            if (winner === 'draw') {
+                draws++;
+                showResult('🤝', 'It\'s a Draw!', 'You played well, but neither won!');
+            } else if (winner === 'X') {
+                playerWins++;
+                showResult('🎉', 'You Won!', 'Excellent! You defeated the AI!');
+            } else {
+                aiWins++;
+                showResult('🤖', 'AI Wins!', 'Better luck next time!');
+            }
+            updateStats();
+        }
+
+        function showResult(emoji, title, message) {
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultModal').classList.add('active');
+            playTone(660, 0.12);
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('active');
+            showPage('home');
+        }
+
+        function updateBoard() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach((cell, idx) => {
+                cell.textContent = board[idx];
+                cell.className = 'cell';
+                if (board[idx] === 'X') cell.classList.add('x', 'taken');
+                if (board[idx] === 'O') cell.classList.add('o', 'taken');
+            });
+        }
+
+        function updateTurnIndicator() {
+            const indicator = document.getElementById('turnIndicator');
+            if (gameMode === 'ai') {
+                indicator.textContent = currentPlayer === 'X' ? 'Your Turn' : 'AI Thinking...';
+            } else {
+                indicator.textContent = currentPlayer === 'X' ? 'Player X Turn' : 'Player O Turn';
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('playerScore').textContent = playerWins;
+            document.getElementById('aiScore').textContent = aiWins;
+            document.getElementById('totalWins').textContent = playerWins;
+            document.getElementById('statWins').textContent = playerWins;
+            document.getElementById('statLosses').textContent = aiWins;
+            document.getElementById('statDraws').textContent = draws;
+            document.getElementById('statTotal').textContent = playerWins + aiWins + draws;
+        }
+
+        function newGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            updateBoard();
+            updateTurnIndicator();
+            document.getElementById('resultModal').classList.remove('active');
+            showPage('game');
+        }
+
+        function startGame(mode) {
+            gameMode = mode;
+            document.getElementById('gameMode').textContent = mode === 'ai' ? 'Play vs AI' : 'Player vs Player';
+            newGame();
+        }
+
+        function resetStats() {
+            if (confirm('Reset all statistics?')) {
+                playerWins = 0;
+                aiWins = 0;
+                draws = 0;
+                updateStats();
+            }
+        }
+
+        // PAGE NAVIGATION
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId + 'Page').classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const navMap = {
+                home: 0,
+                game: 1,
+                scoreboard: 2,
+                settings: 3,
+            };
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const navIndex = navMap[pageId];
+            if (navIndex !== undefined && navButtons[navIndex]) {
+                navButtons[navIndex].classList.add('active');
+            }
+        }
+
+        function playTone(freq = 440, duration = 0.08) {
+            if (!settings.sound) return;
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.frequency.value = freq;
+                gainNode.gain.value = 0.05;
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + duration);
+            } catch (err) {
+                console.log('Audio unavailable:', err);
+            }
+        }
+
+        function applySettings() {
+            document.getElementById('soundToggle')?.classList.toggle('on', settings.sound);
+            document.getElementById('darkModeToggle')?.classList.toggle('on', settings.darkMode);
+            document.getElementById('notificationsToggle')?.classList.toggle('on', settings.notifications);
+
+            document.body.classList.toggle('light-mode', !settings.darkMode);
+        }
+
+        function saveSettings() {
+            localStorage.setItem('ticTacToeSettings', JSON.stringify(settings));
+        }
+
+        function loadSettings() {
+            const raw = localStorage.getItem('ticTacToeSettings');
+            if (!raw) {
+                applySettings();
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                settings.sound = parsed.sound ?? true;
+                settings.darkMode = parsed.darkMode ?? true;
+                settings.notifications = parsed.notifications ?? true;
+            } catch (err) {
+                console.log('Invalid saved settings, using defaults:', err);
+            }
+            applySettings();
+        }
+
+        function toggleSetting(key) {
+            settings[key] = !settings[key];
+            applySettings();
+            saveSettings();
+
+            if (key === 'sound' && settings.sound) {
+                playTone(740, 0.06);
+            }
+        }
+
+        // INITIALIZE
+        loadSettings();
+        updateStats();
+    </script>
+</body>
+</html>

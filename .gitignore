@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Local env/logs
+.env
+*.log
+
+# VS Code local settings
+.vscode/
+
+# Android build outputs
+android-apk/build/
+android-apk/obj/
+
+# Temporary files
+*.tmp
+*.temp
